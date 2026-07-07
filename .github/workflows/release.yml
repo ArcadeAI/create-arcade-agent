@@ -24,6 +24,10 @@ jobs:
         with:
           node-version: 22
           registry-url: "https://registry.npmjs.org"
+      # Node 22 bundles npm 10.x, which cannot perform OIDC trusted-publishing
+      # registry auth (added in npm 11.5.1). Without it publish falls back to an
+      # empty token and 404s. #33 dropped this thinking it redundant — it isn't.
+      - run: npm install -g npm@latest
       - run: bun install
 
       - name: Check if version changed
