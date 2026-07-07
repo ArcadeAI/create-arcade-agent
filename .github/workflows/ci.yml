@@ -152,14 +152,24 @@ jobs:
         working-directory: ci-test-${{ matrix.template }}
         run: cp .env.example .env
 
+      # doctor validates runtime config (gateway URL + LLM key) and pings the
+      # gateway, so it exits 1 on an unconfigured scaffold. Feed it dummy CI
+      # values so we exercise its success path. example.com is reliably
+      # reachable and satisfies the reachability check (returns 200).
       - name: Doctor (Next.js + TypeScript templates)
         if: matrix.template != 'langchain'
         working-directory: ci-test-${{ matrix.template }}
+        env:
+          ARCADE_GATEWAY_URL: https://example.com
+          OPENAI_API_KEY: sk-ci-smoke-test
         run: bun run doctor
 
       - name: Doctor (Python template)
         if: matrix.template == 'langchain'
         working-directory: ci-test-${{ matrix.template }}
+        env:
+          ARCADE_GATEWAY_URL: https://example.com
+          OPENAI_API_KEY: sk-ci-smoke-test
         run: python -m app.doctor
 
       - name: Type check (Next.js + TypeScript templates)

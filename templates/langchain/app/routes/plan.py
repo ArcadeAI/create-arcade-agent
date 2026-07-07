@@ -110,15 +110,15 @@ def _build_plan_prompt():
         "```\n\n"
         "URL RULES:\n"
         "Prefer a direct deep link to the item itself:\n"
-        "- Slack: use the \"permalink\" field if present"
+        '- Slack: use the "permalink" field if present'
         " (https://<team>.slack.com/archives/<channel>/p<ts>)\n"
         "- GitHub: use the issue or PR URL on github.com\n"
         "- Linear: use the Linear issue URL\n"
         "- Gmail: use the Gmail thread URL (https://mail.google.com/mail/u/0/#inbox/<threadId>)\n"
-        "- Google Calendar: use the \"htmlLink\" field if present\n"
+        '- Google Calendar: use the "htmlLink" field if present\n'
         "If no direct deep link is available, fall back to the most relevant URL"
         " found anywhere in the tool response.\n"
-        "Only omit \"url\" if there is truly no URL available in the response at all.\n\n"
+        'Only omit "url" if there is truly no URL available in the response at all.\n\n'
         "Rules:\n"
         "- One json:task block per ACTIONABLE item (skip empty results, metadata, and errors)\n"
         "- Brief status text between blocks is fine\n"
@@ -216,7 +216,8 @@ async def plan(request: Request, db: AsyncSession = Depends(get_db)):
             # Uses pattern matching so it works regardless of Arcade's exact naming
             # convention (underscores, dots, or mixed casing are all handled).
             _KNOWN_SERVICE = re.compile(
-                r"^(github|gmail|google|calendar|linear|slack)", re.IGNORECASE,
+                r"^(github|gmail|google|calendar|linear|slack)",
+                re.IGNORECASE,
             )
             _MUTATION = re.compile(
                 r"create|update|delete|send|reply|post|archive|remove"
@@ -228,6 +229,7 @@ async def plan(request: Request, db: AsyncSession = Depends(get_db)):
                 if not _KNOWN_SERVICE.search(name):
                     return False
                 return not _MUTATION.search(name)
+
             MAX_TOOL_RESULT_CHARS = 4000
 
             def _wrap_tool(tool):
@@ -246,10 +248,13 @@ async def plan(request: Request, db: AsyncSession = Depends(get_db)):
 
                 updates = {"coroutine": _truncated_ainvoke}
                 if original_func is not None:
+
                     def _truncated_invoke(*args, **kwargs):
                         result = original_func(*args, **kwargs)
-                        s = result if isinstance(result, str) else (
-                            json.dumps(result) if result else ""
+                        s = (
+                            result
+                            if isinstance(result, str)
+                            else (json.dumps(result) if result else "")
                         )
                         if len(s) > MAX_TOOL_RESULT_CHARS:
                             return (
@@ -257,6 +262,7 @@ async def plan(request: Request, db: AsyncSession = Depends(get_db)):
                                 + f"\n...[truncated {len(s) - MAX_TOOL_RESULT_CHARS} chars]"
                             )
                         return result
+
                     updates["func"] = _truncated_invoke
 
                 return tool.model_copy(update=updates)

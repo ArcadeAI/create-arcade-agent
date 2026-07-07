@@ -72,4 +72,3 @@ async def dashboard_page(request: Request, db: AsyncSession = Depends(get_db)):
     if not user:
         return RedirectResponse("/")
     return templates.TemplateResponse(request, "dashboard.html", {"user": user})
-

@@ -79,8 +79,7 @@ async def connect(request: Request, db: AsyncSession = Depends(get_db)):
                     {
                         "connected": False,
                         "error": (
-                            "Cannot reach Arcade Gateway. "
-                            "Check ARCADE_GATEWAY_URL and try again."
+                            "Cannot reach Arcade Gateway. Check ARCADE_GATEWAY_URL and try again."
                         ),
                     },
                     status_code=502,
@@ -123,9 +122,9 @@ def _extract_auth_url_from_result(content: str) -> str | None:
     """Check if a tool result contains an Arcade authorization URL."""
     try:
         parsed = json.loads(content)
-        url = parsed.get("authorization_url") or (
-            parsed.get("structuredContent") or {}
-        ).get("authorization_url")
+        url = parsed.get("authorization_url") or (parsed.get("structuredContent") or {}).get(
+            "authorization_url"
+        )
         if url:
             return url
     except (json.JSONDecodeError, AttributeError):
