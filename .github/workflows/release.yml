@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths: [package.json]
+  # Allow manual runs, e.g. to publish a version whose package.json bump
+  # already merged but whose release run failed. The "Check if version
+  # changed" step guards against republishing an already-published version.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,6 +28,10 @@ jobs:
         with:
           node-version: 22
           registry-url: "https://registry.npmjs.org"
+      # Node 22 bundles npm 10.x, which cannot perform OIDC trusted-publishing
+      # registry auth (added in npm 11.5.1). Without it publish falls back to an
+      # empty token and 404s. #33 dropped this thinking it redundant — it isn't.
+      - run: npm install -g npm@latest
       - run: bun install
 
       - name: Check if version changed
