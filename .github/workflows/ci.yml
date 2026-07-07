@@ -152,6 +152,11 @@ jobs:
         working-directory: ci-test-${{ matrix.template }}
         run: cp .env.example .env
 
+      - name: Install Python deps (Python template)
+        if: matrix.template == 'langchain'
+        working-directory: ci-test-${{ matrix.template }}
+        run: pip install -r requirements.txt
+
       # doctor validates runtime config (gateway URL + LLM key) and pings the
       # gateway, so it exits 1 on an unconfigured scaffold. Feed it dummy CI
       # values so we exercise its success path. example.com is reliably
