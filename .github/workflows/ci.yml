@@ -19,6 +19,10 @@ jobs:
       ai_sdk: ${{ steps.filter.outputs.ai_sdk }}
       mastra: ${{ steps.filter.outputs.mastra }}
       langchain: ${{ steps.filter.outputs.langchain }}
+      # JSON array of templates to smoke test. The `matrix` context is not
+      # available in a job-level `if:`, so we compute the matrix here instead
+      # of gating individual matrix legs downstream.
+      templates: ${{ steps.templates.outputs.list }}
     steps:
       - uses: actions/checkout@v4
       - name: Detect changed paths
@@ -42,6 +46,19 @@ jobs:
               - "templates/mastra/**"
             langchain:
               - "templates/langchain/**"
+      - name: Compute template matrix
+        id: templates
+        run: |
+          if [ "${{ steps.filter.outputs.core }}" = "true" ]; then
+            echo 'list=["ai-sdk","mastra","langchain"]' >> "$GITHUB_OUTPUT"
+          else
+            items=()
+            [ "${{ steps.filter.outputs.ai_sdk }}" = "true" ] && items+=('"ai-sdk"')
+            [ "${{ steps.filter.outputs.mastra }}" = "true" ] && items+=('"mastra"')
+            [ "${{ steps.filter.outputs.langchain }}" = "true" ] && items+=('"langchain"')
+            joined=$(IFS=,; echo "${items[*]}")
+            echo "list=[$joined]" >> "$GITHUB_OUTPUT"
+          fi
 
   lint-and-build:
     name: Lint, Format & Build
@@ -88,7 +105,7 @@ jobs:
     name: Smoke Test — ${{ matrix.template }}
     runs-on: ubuntu-latest
     needs: [changes, lint-and-build]
-    if: ${{ needs.changes.outputs.core == 'true' || (matrix.template == 'ai-sdk' && needs.changes.outputs.ai_sdk == 'true') || (matrix.template == 'mastra' && needs.changes.outputs.mastra == 'true') || (matrix.template == 'langchain' && needs.changes.outputs.langchain == 'true') }}
+    if: ${{ needs.changes.outputs.templates != '[]' }}
     env:
       NPM_CONFIG_AUDIT: "false"
       NPM_CONFIG_FUND: "false"
@@ -97,7 +114,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [ai-sdk, mastra, langchain]
+        template: ${{ fromJSON(needs.changes.outputs.templates) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
