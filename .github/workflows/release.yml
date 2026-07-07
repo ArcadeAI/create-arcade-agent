@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths: [package.json]
+  # Allow manual runs, e.g. to publish a version whose package.json bump
+  # already merged but whose release run failed. The "Check if version
+  # changed" step guards against republishing an already-published version.
+  workflow_dispatch:
 
 permissions:
   contents: write
