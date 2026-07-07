@@ -74,8 +74,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
@@ -121,7 +121,6 @@ jobs:
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
-        if: matrix.template != 'langchain'
         with:
           bun-version: latest
       - name: Cache bun packages
@@ -139,7 +138,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: templates/langchain/requirements.txt
-      - run: npm ci
+      - run: bun install --frozen-lockfile
       - name: Download built CLI artifact
         uses: actions/download-artifact@v4
         with:
