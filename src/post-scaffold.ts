@@ -8,7 +8,7 @@ import { runAsync } from "./utils.js";
 import type { TemplateMeta } from "./types.js";
 
 const GATEWAY_SETUP_URL =
-  "https://app.arcade.dev/mcp-gateways?create=true&tools=" +
+  "https://app.arcade.dev/mcp-gateways/new?tools=" +
   encodeURIComponent(
     JSON.stringify([
       "Slack.ListConversations",
