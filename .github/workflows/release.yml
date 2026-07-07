@@ -26,12 +26,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Node 24 bundles npm >= 11.5.1, which supports OIDC trusted
+          # publishing. On Node 22 (npm 10.x) publish falls back to an empty
+          # token and 404s, which required a separate `npm install -g npm@latest`.
+          node-version: 24
           registry-url: "https://registry.npmjs.org"
-      # Node 22 bundles npm 10.x, which cannot perform OIDC trusted-publishing
-      # registry auth (added in npm 11.5.1). Without it publish falls back to an
-      # empty token and 404s. #33 dropped this thinking it redundant — it isn't.
-      - run: npm install -g npm@latest
       - run: bun install
 
       - name: Check if version changed
